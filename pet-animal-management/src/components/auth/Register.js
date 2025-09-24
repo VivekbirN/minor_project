@@ -26,13 +26,43 @@ const Register = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // In a real app, you would register with a backend here
-    console.log('Registration data:', { userType, ...formData });
     
-    // Simulate successful registration and redirect to login
-    navigate('/login');
+    try {
+      // Prepare data for API call
+      const userData = {
+        name: userType === 'user' ? formData.name : formData.organizationName,
+        email_id: formData.email,
+        password: formData.password,
+        user_type: userType
+      };
+      
+      // Make API call to register endpoint
+      const response = await fetch('http://localhost:5000/api/users/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(userData),
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok) {
+        // Registration successful
+        console.log('Registration successful:', data);
+        // Redirect to login page
+        navigate('/login');
+      } else {
+        // Registration failed
+        console.error('Registration failed:', data.message);
+        alert(`Registration failed: ${data.message}`);
+      }
+    } catch (error) {
+      console.error('Error during registration:', error);
+      alert('Registration failed. Please try again.');
+    }
   };
 
   return (

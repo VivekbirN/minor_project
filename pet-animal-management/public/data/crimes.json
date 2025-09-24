@@ -1,0 +1,37 @@
+[
+  {
+    "lat": 28.6139,
+    "lng": 77.2090,
+    "type": "Animal Abuse Hotspot",
+    "risk": "high",
+    "warning": "Multiple cases of animal abuse reported in this area. Be cautious and report any suspicious activity."
+  },
+  {
+    "lat": 28.5355,
+    "lng": 77.3910,
+    "type": "Stray Dog Area",
+    "risk": "medium",
+    "warning": "Large population of stray dogs. They may be territorial but are generally not aggressive if unprovoked."
+  },
+  {
+    "lat": 28.7041,
+    "lng": 77.1025,
+    "type": "Safe Zone",
+    "risk": "low",
+    "warning": "Animal-friendly area with active community support for strays."
+  },
+  {
+    "lat": 28.6304,
+    "lng": 77.2177,
+    "type": "Wildlife Trafficking",
+    "risk": "high",
+    "warning": "Reports of illegal wildlife trade. Contact authorities immediately if you witness suspicious activities."
+  },
+  {
+    "lat": 28.5921,
+    "lng": 77.0460,
+    "type": "Rescue Center",
+    "risk": "low",
+    "warning": "Animal rescue center nearby. Contact for immediate help with injured animals."
+  }
+]

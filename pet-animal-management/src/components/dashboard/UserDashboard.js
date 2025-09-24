@@ -1,20 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Container, Row, Col, Card, Button, Modal, Form, Nav, Tab } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPaw, faMedkit, faShower, faSyringe, faSignOutAlt } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import './Dashboard.css';
+import 'leaflet/dist/leaflet.css';
 
 const UserDashboard = () => {
   const navigate = useNavigate();
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [showServiceModal, setShowServiceModal] = useState(false);
   const [serviceType, setServiceType] = useState('');
+  const [mapInitialized, setMapInitialized] = useState(false);
+  const mapRef = useRef(null);
   
   // Form states for injured animal help
   const [helpForm, setHelpForm] = useState({
     animalType: '',
     location: '',
+    locationCoords: { lat: '', lng: '' },
     description: '',
     contactNumber: '',
     image: null
@@ -36,6 +40,60 @@ const UserDashboard = () => {
       [name]: value
     });
   };
+  
+  // Function to update location from map
+  const updateLocationFromMap = (lat, lng) => {
+    const locationString = `Lat: ${lat.toFixed(6)}, Lng: ${lng.toFixed(6)}`;
+    setHelpForm({
+      ...helpForm,
+      location: locationString,
+      locationCoords: { lat, lng }
+    });
+  };
+  
+  // Initialize map when modal opens
+  useEffect(() => {
+    if (showHelpModal && !mapInitialized) {
+      // Wait for the DOM to be ready
+      setTimeout(() => {
+        const mapContainer = document.getElementById('map');
+        if (mapContainer) {
+          // Make updateLocationFromMap available globally for the map script
+          window.updateLocationField = updateLocationFromMap;
+          
+          // Load map CSS
+          const linkElement = document.createElement('link');
+          linkElement.rel = 'stylesheet';
+          linkElement.href = '/map-style.css';
+          document.head.appendChild(linkElement);
+          
+          // Load Leaflet library if not already loaded
+          if (typeof window.L === 'undefined') {
+            const leafletScript = document.createElement('script');
+            leafletScript.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+            leafletScript.onload = () => {
+              // Initialize map after Leaflet is loaded
+              const scriptElement = document.createElement('script');
+              scriptElement.src = '/map-script.js';
+              scriptElement.async = true;
+              scriptElement.onload = () => setMapInitialized(true);
+              document.body.appendChild(scriptElement);
+            };
+            document.body.appendChild(leafletScript);
+          } else {
+            // Leaflet already loaded, just load the map script
+            const scriptElement = document.createElement('script');
+            scriptElement.src = '/map-script.js';
+            scriptElement.async = true;
+            scriptElement.onload = () => setMapInitialized(true);
+            document.body.appendChild(scriptElement);
+          }
+          
+          mapRef.current = true;
+        }
+      }, 500);
+    }
+  }, [showHelpModal, mapInitialized]);
 
   const handleServiceFormChange = (e) => {
     const { name, value } = e.target;
@@ -61,6 +119,7 @@ const UserDashboard = () => {
     setHelpForm({
       animalType: '',
       location: '',
+      locationCoords: { lat: '', lng: '' },
       description: '',
       contactNumber: '',
       image: null
@@ -225,14 +284,19 @@ const UserDashboard = () => {
             
             <Form.Group className="mb-3">
               <Form.Label>Location</Form.Label>
-              <Form.Control 
-                type="text" 
-                name="location" 
-                placeholder="Enter location details" 
-                value={helpForm.location}
-                onChange={handleHelpFormChange}
-                required
-              />
+              <div className="map-container">
+                <div id="map" style={{ height: '300px', width: '100%', borderRadius: '8px' }}></div>
+                <div className="location-display">
+                  {helpForm.location ? helpForm.location : 'Click on map or allow location access to set your position'}
+                </div>
+                <Form.Control 
+                  type="hidden" 
+                  name="location" 
+                  value={helpForm.location}
+                  onChange={handleHelpFormChange}
+                  required
+                />
+              </div>
             </Form.Group>
             
             <Form.Group className="mb-3">
